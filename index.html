@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuis Hukum Kirchhoff 2</title>
+<style>
+  :root{
+    --bg1:#fff7d6; --bg2:#d9f3ff;
+    --ink:#1f2a44; --muted:#5b6785;
+    --primary:#2f6bff; --primary-d:#1f4fd1;
+    --ok:#1fa55a; --ok-bg:#dcf7e6;
+    --bad:#e5484d; --bad-bg:#ffe2e3;
+    --card:#ffffff; --line:#dfe6f5;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    background-attachment:fixed;
+    display:flex;justify-content:center;
+    padding:16px;
+  }
+  .app{width:100%;max-width:560px;margin:auto 0}
+  .card{
+    background:var(--card);border-radius:22px;padding:20px;
+    box-shadow:0 10px 30px rgba(47,107,255,.15);
+    border:2px solid #fff;
+  }
+  .hidden{display:none!important}
+
+  /* Layar awal */
+  .hero{text-align:center}
+  .badge{
+    display:inline-block;background:#fff3c4;color:#8a5a00;
+    font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;margin-bottom:12px;
+  }
+  .bolt{font-size:56px;line-height:1;margin:4px 0 8px}
+  h1{font-size:26px;margin:0 0 8px;line-height:1.2}
+  .hero p{color:var(--muted);margin:0 0 14px;line-height:1.5}
+  .rule{
+    background:#eef4ff;border:2px dashed #b9cdff;border-radius:14px;
+    padding:12px;margin:14px 0;font-size:15px;line-height:1.5;text-align:left;
+  }
+  .rule b{color:var(--primary-d)}
+  .info{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+  .chip{background:#f1f5ff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--primary-d)}
+
+  button{font-family:inherit;cursor:pointer}
+  .btn{
+    width:100%;border:0;border-radius:14px;padding:15px 18px;
+    font-size:17px;font-weight:700;color:#fff;background:var(--primary);
+    box-shadow:0 5px 0 var(--primary-d);transition:transform .08s, box-shadow .08s;
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--primary-d)}
+
+  /* Kuis */
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;font-size:14px;color:var(--muted)}
+  .score-now{background:#fff3c4;color:#8a5a00;padding:4px 10px;border-radius:999px}
+  .bar{height:12px;background:#e8eefc;border-radius:999px;overflow:hidden;margin-bottom:18px}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb020,#2f6bff);border-radius:999px;transition:width .35s}
+  .q{font-size:19px;line-height:1.5;font-weight:700;margin:0 0 14px}
+  .circuit{
+    background:#f7f9ff;border:2px solid var(--line);border-radius:14px;
+    padding:10px 12px;margin:0 0 14px;font-size:15px;line-height:1.5;color:#33415f;
+  }
+  .opts{display:grid;gap:10px}
+  .opt{
+    display:flex;align-items:center;gap:12px;text-align:left;width:100%;
+    background:#fff;border:2px solid var(--line);border-radius:14px;
+    padding:13px 14px;font-size:16px;color:var(--ink);line-height:1.35;
+    transition:border-color .15s, background .15s;
+  }
+  .opt:active:not(:disabled){background:#f1f5ff}
+  .opt .k{
+    flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;
+    background:#eef4ff;color:var(--primary-d);font-weight:800;font-size:14px;
+  }
+  .opt .t{flex:1}
+  .opt .m{flex:0 0 auto;font-weight:800;font-size:18px}
+  .opt:disabled{cursor:default}
+  .opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.correct .k{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.wrong .k{background:var(--bad);color:#fff}
+  .opt.dim{opacity:.6}
+
+  .fb{margin-top:14px;border-radius:14px;padding:13px 14px;line-height:1.55;font-size:15px}
+  .fb.ok{background:var(--ok-bg);border:2px solid var(--ok)}
+  .fb.no{background:var(--bad-bg);border:2px solid var(--bad)}
+  .fb strong{display:block;font-size:17px;margin-bottom:4px}
+  .fb.ok strong{color:#12703b}
+  .fb.no strong{color:#b02a2f}
+  #next{margin-top:14px}
+
+  /* Hasil */
+  .result{text-align:center}
+  .big{font-size:64px;line-height:1;margin:6px 0}
+  .skor{
+    font-size:56px;font-weight:900;color:var(--primary);margin:4px 0;
+  }
+  .skor small{font-size:22px;color:var(--muted);font-weight:700}
+  .nilai{font-size:18px;font-weight:700;margin:0 0 6px}
+  .pesan{color:var(--muted);line-height:1.5;margin:0 0 18px}
+  .recap{display:flex;gap:10px;margin-bottom:18px}
+  .recap div{flex:1;border-radius:14px;padding:10px;font-weight:700}
+  .recap .r1{background:var(--ok-bg);color:#12703b}
+  .recap .r2{background:var(--bad-bg);color:#b02a2f}
+  .recap span{display:block;font-size:26px;font-weight:900}
+
+  @media (min-width:480px){ .card{padding:26px} h1{font-size:30px} }
+</style>
+</head>
+<body>
+<main class="app">
+
+  <!-- Layar awal -->
+  <section id="start" class="card hero">
+    <span class="badge">Kelas X TKJ • Dasar Listrik</span>
+    <div class="bolt">⚡</div>
+    <h1>Kuis Hukum Kirchhoff 2</h1>
+    <p>Uji pemahamanmu tentang Hukum Tegangan Kirchhoff (KVL).</p>
+    <div class="rule">
+      <b>Ingat:</b> dalam satu loop tertutup, jumlah aljabar semua tegangan sama dengan <b>nol</b>.<br>
+      Tegangan sumber = jumlah tegangan jatuh pada semua komponen.
+    </div>
+    <div class="info">
+      <span class="chip">10 soal</span>
+      <span class="chip">1 soal per layar</span>
+      <span class="chip">Ada penjelasan</span>
+    </div>
+    <button class="btn" id="btnStart">Mulai Kuis</button>
+  </section>
+
+  <!-- Layar soal -->
+  <section id="quiz" class="card hidden">
+    <div class="top">
+      <span id="counter">Soal 1 dari 10</span>
+      <span class="score-now" id="liveScore">Skor: 0</span>
+    </div>
+    <div class="bar"><i id="progress"></i></div>
+    <p class="q" id="qText"></p>
+    <div class="circuit hidden" id="qInfo"></div>
+    <div class="opts" id="opts"></div>
+    <div class="fb hidden" id="fb"></div>
+    <button class="btn hidden" id="next">Lanjut</button>
+  </section>
+
+  <!-- Layar hasil -->
+  <section id="end" class="card result hidden">
+    <div class="big" id="emoji">🏆</div>
+    <div class="skor"><span id="finalScore">0</span><small> / 100</small></div>
+    <p class="nilai" id="grade"></p>
+    <p class="pesan" id="msg"></p>
+    <div class="recap">
+      <div class="r1"><span id="nBenar">0</span>Benar</div>
+      <div class="r2"><span id="nSalah">0</span>Salah</div>
+    </div>
+    <button class="btn" id="btnRetry">🔄 Ulangi</button>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  // Bank soal: "a" = indeks jawaban benar (sebelum diacak)
+  var BANK = [
+    {
+      q:"Bagaimana bunyi Hukum Kirchhoff 2?",
+      o:["Jumlah arus yang masuk titik cabang sama dengan jumlah arus yang keluar",
+         "Jumlah aljabar tegangan dalam satu loop tertutup sama dengan nol",
+         "Tegangan pada resistor selalu sama dengan arus dikali daya",
+         "Hambatan total rangkaian seri selalu lebih kecil dari hambatan terkecil"],
+      a:1,
+      e:"Hukum Kirchhoff 2: jumlah aljabar semua tegangan (sumber dan jatuh tegangan) dalam satu loop tertutup = 0. Pilihan pertama adalah bunyi Hukum Kirchhoff 1."
+    },
+    {
+      q:"Hukum Kirchhoff 2 juga dikenal dengan sebutan …",
+      o:["Hukum Arus Kirchhoff (KCL)","Hukum Ohm","Hukum Tegangan Kirchhoff (KVL)","Hukum Joule"],
+      a:2,
+      e:"KVL singkatan dari Kirchhoff's Voltage Law, yaitu Hukum Tegangan Kirchhoff. Sedangkan KCL (Hukum Arus) adalah Hukum Kirchhoff 1."
+    },
+    {
+      q:"Hukum Kirchhoff 2 pada dasarnya berasal dari hukum kekekalan …",
+      o:["Massa","Muatan","Momentum","Energi"],
+      a:3,
+      e:"Saat muatan berputar satu loop penuh, energi yang diberikan sumber sama dengan energi yang dipakai komponen. Jadi ini wujud hukum kekekalan energi. (Hukum Kirchhoff 1 berasal dari kekekalan muatan.)"
+    },
+    {
+      q:"Sebuah baterai 12 V dihubungkan seri dengan R1 = 4 Ω dan R2 = 2 Ω. Berapa arus yang mengalir pada rangkaian?",
+      info:"Rangkaian seri satu loop: Baterai 12 V → R1 (4 Ω) → R2 (2 Ω) → kembali ke baterai.",
+      o:["1 A","2 A","3 A","6 A"],
+      a:1,
+      e:"Dengan KVL: 12 − I·4 − I·2 = 0, sehingga 12 = I·6, maka I = 12 ÷ 6 = 2 A."
+    },
+    {
+      q:"Sumber tegangan 9 V dipasang seri dengan dua resistor. Tegangan jatuh pada resistor pertama 5 V. Berapa tegangan jatuh pada resistor kedua?",
+      o:["14 V","5 V","9 V","4 V"],
+      a:3,
+      e:"KVL: 9 − 5 − V₂ = 0, maka V₂ = 9 − 5 = 4 V."
+    },
+    {
+      q:"Tiga resistor dipasang seri. Tegangan jatuh pada masing-masing resistor adalah 3 V, 5 V, dan 2 V. Berapa tegangan sumbernya?",
+      o:["10 V","30 V","7 V","3,3 V"],
+      a:0,
+      e:"Tegangan sumber sama dengan jumlah semua tegangan jatuh: 3 + 5 + 2 = 10 V."
+    },
+    {
+      q:"Dalam satu loop, sumber 24 V dipasang seri dengan tiga beban. Tegangan jatuh pada beban 1 = 10 V dan beban 2 = 8 V. Berapa tegangan pada beban 3?",
+      o:["6 V","8 V","14 V","18 V"],
+      a:0,
+      e:"KVL: 24 − 10 − 8 − V₃ = 0, maka V₃ = 24 − 18 = 6 V."
+    },
+    {
+      q:"Sebuah sumber 15 V dipasang seri dengan R1 = 10 Ω dan R2 = 20 Ω. Berapa tegangan jatuh pada R2?",
+      info:"Rangkaian seri satu loop: Sumber 15 V → R1 (10 Ω) → R2 (20 Ω).",
+      o:["5 V","7,5 V","15 V","10 V"],
+      a:3,
+      e:"Arus: I = 15 ÷ (10 + 20) = 0,5 A. Tegangan pada R2: V = I × R = 0,5 × 20 = 10 V. Cek dengan KVL: 15 − 5 − 10 = 0 ✔."
+    },
+    {
+      q:"Sebuah LED dirangkai seri dengan resistor 150 Ω dan sumber 5 V. Tegangan jatuh pada LED 2 V. Berapa arus yang mengalir?",
+      info:"Satu loop: Sumber 5 V → resistor 150 Ω → LED (jatuh tegangan 2 V).",
+      o:["20 mA","33 mA","47 mA","2 mA"],
+      a:0,
+      e:"KVL: 5 − I·150 − 2 = 0, sehingga I·150 = 3 V. Maka I = 3 ÷ 150 = 0,02 A = 20 mA."
+    },
+    {
+      q:"Dua baterai disusun seri dengan polaritas berlawanan: 6 V dan 3 V. Keduanya dihubungkan ke resistor total 3 Ω. Berapa arus pada loop?",
+      info:"Karena polaritas berlawanan, tegangan sumber saling mengurangi.",
+      o:["3 A","1 A","3 mA","9 A"],
+      a:1,
+      e:"Tegangan bersih = 6 − 3 = 3 V. Dengan KVL: 3 − I·3 = 0, maka I = 3 ÷ 3 = 1 A."
+    }
+  ];
+
+  var $ = function(id){return document.getElementById(id)};
+  var el = {
+    start:$("start"), quiz:$("quiz"), end:$("end"),
+    counter:$("counter"), live:$("liveScore"), prog:$("progress"),
+    qText:$("qText"), qInfo:$("qInfo"), opts:$("opts"),
+    fb:$("fb"), next:$("next")
+  };
+  var LABEL = ["A","B","C","D"];
+  var soal = [], idx = 0, benar = 0, terjawab = false;
+
+  function acak(arr){
+    var a = arr.slice();
+    for(var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t=a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+
+  function siapkan(){
+    // Acak urutan opsi tiap soal (urutan soal tetap)
+    soal = BANK.map(function(s){
+      var benarTeks = s.o[s.a];
+      var o = acak(s.o);
+      return {q:s.q, info:s.info, o:o, a:o.indexOf(benarTeks), e:s.e};
+    });
+  }
+
+  function tampil(layar){
+    el.start.classList.add("hidden");
+    el.quiz.classList.add("hidden");
+    el.end.classList.add("hidden");
+    layar.classList.remove("hidden");
+    window.scrollTo(0,0);
+  }
+
+  function mulai(){
+    siapkan(); idx=0; benar=0;
+    tampil(el.quiz);
+    muatSoal();
+  }
+
+  function muatSoal(){
+    terjawab = false;
+    var s = soal[idx];
+    el.counter.textContent = "Soal " + (idx+1) + " dari " + soal.length;
+    el.live.textContent = "Skor: " + (benar*10);
+    el.prog.style.width = (idx/soal.length*100) + "%";
+    el.qText.textContent = s.q;
+    if(s.info){ el.qInfo.textContent = s.info; el.qInfo.classList.remove("hidden"); }
+    else { el.qInfo.classList.add("hidden"); }
+    el.fb.className = "fb hidden"; el.fb.innerHTML = "";
+    el.next.classList.add("hidden");
+    el.next.textContent = (idx === soal.length-1) ? "Lihat Hasil 🎉" : "Lanjut ➜";
+
+    el.opts.innerHTML = "";
+    s.o.forEach(function(teks,i){
+      var b = document.createElement("button");
+      b.className = "opt"; b.type = "button";
+      b.innerHTML = '<span class="k">'+LABEL[i]+'</span><span class="t"></span><span class="m"></span>';
+      b.querySelector(".t").textContent = teks;
+      b.addEventListener("click", function(){ jawab(i); });
+      el.opts.appendChild(b);
+    });
+  }
+
+  function jawab(i){
+    if(terjawab) return;
+    terjawab = true;
+    var s = soal[idx];
+    var btns = el.opts.querySelectorAll(".opt");
+    var betul = (i === s.a);
+    if(betul) benar++;
+
+    btns.forEach(function(b,k){
+      b.disabled = true;
+      if(k === s.a){ b.classList.add("correct"); b.querySelector(".m").textContent = "✔"; }
+      else if(k === i){ b.classList.add("wrong"); b.querySelector(".m").textContent = "✘"; }
+      else { b.classList.add("dim"); }
+    });
+
+    el.fb.className = "fb " + (betul ? "ok" : "no");
+    var judul = betul ? "✅ Benar! +10 poin" : "❌ Belum tepat. Jawaban benar: " + LABEL[s.a];
+    el.fb.innerHTML = "<strong></strong><span></span>";
+    el.fb.querySelector("strong").textContent = judul;
+    el.fb.querySelector("span").textContent = s.e;
+
+    el.live.textContent = "Skor: " + (benar*10);
+    el.prog.style.width = ((idx+1)/soal.length*100) + "%";
+    el.next.classList.remove("hidden");
+    el.next.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+
+  function lanjut(){
+    if(idx < soal.length-1){ idx++; muatSoal(); window.scrollTo(0,0); }
+    else hasil();
+  }
+
+  function hasil(){
+    var skor = benar*10;
+    $("finalScore").textContent = skor;
+    $("nBenar").textContent = benar;
+    $("nSalah").textContent = soal.length - benar;
+    var e, g, m;
+    if(skor === 100){ e="🏆"; g="Sempurna!"; m="Hebat sekali! Kamu sudah sangat paham Hukum Kirchhoff 2."; }
+    else if(skor >= 80){ e="🌟"; g="Sangat Baik"; m="Keren! Pemahamanmu sudah bagus. Pelajari lagi soal yang masih salah."; }
+    else if(skor >= 60){ e="👍"; g="Cukup Baik"; m="Lumayan! Coba baca lagi konsep KVL dan ulangi kuis untuk hasil lebih baik."; }
+    else { e="💪"; g="Perlu Belajar Lagi"; m="Jangan menyerah. Pelajari lagi konsep loop dan tegangan jatuh, lalu coba lagi."; }
+    $("emoji").textContent = e;
+    $("grade").textContent = g;
+    $("msg").textContent = m;
+    tampil(el.end);
+  }
+
+  $("btnStart").addEventListener("click", mulai);
+  $("btnRetry").addEventListener("click", mulai);
+  el.next.addEventListener("click", lanjut);
+})();
+</script>
+</body>
+</html>
